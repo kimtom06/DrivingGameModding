@@ -17,6 +17,7 @@ car.wheel.suspension.distance = 0.1
 
 #자동차의 무게입니다. (kg)
 car.physics.mass = 1500
+car.physics.deform = true
 
 #자동차의 성능을 결정하는 변수들입니다.
 car.engine.maxSpeed = 170
@@ -57,14 +58,14 @@ car.camera.distance = 0
 #트럭, 버스 : 0.7, 12
 
 #속도 바늘의 게임 오브젝트의 이름은 Needle_Speed로 해주세요.
-#속도가 시속 100KM일때 계기판 속도 바늘의 각도입니다.
+#속도가 시속 100KM일때 계기판 속도 바늘의 각도입니다. (0km/h 에서 100km/h 사이의 각도)
 car.dash.speedometerAngle100 = 170
 #계기판 속도 바늘의 회전축입니다.
-car.dash.speedometerAxis = 0,1,0 
+car.dash.speedometerAxis = 0,0,-1
 
 
 #RPM 바늘의 게임 오브젝트의 이름은 Needle_RPM으로 해주세요.
 #RPM이 1000일때 계기판 RPM 바늘의 각도입니다.
 car.dash.RPMAngle100 = 30
 #계기판 속도 바늘의 회전축입니다.
-car.dash.RPMAxis = 0,1,0 
+car.dash.RPMAxis = 0,0,-1

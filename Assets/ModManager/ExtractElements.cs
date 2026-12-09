@@ -313,8 +313,75 @@ public class ExtractElements : MonoBehaviour
                 this
             );
         }
+        ConfigureModDeformation();
         #endif
     }
+
+    #if MOD_INGAME
+    private void ConfigureModDeformation()
+    {
+        if (!Application.isPlaying || RootObject == null || rt == null || rb == null)
+            return;
+
+        CarDeformTest deform = rb.GetComponent<CarDeformTest>();
+        if (deform == null)
+        {
+            Debug.LogWarning("CarDeformTest is missing on the vehicle Rigidbody.", this);
+            return;
+        }
+
+        // Default to true for older mods without this setting.
+        bool allowDeformation =
+            !rt.TryGetBool("car.physics.deform", out bool configuredDeform) ||
+            configuredDeform;
+
+        // The original CarDeformTest initializes its meshes in Start().
+        // Populate this list BEFORE enabling the initially disabled component.
+        deform.enabled = false;
+        deform.deformableMeshes = new List<MeshRenderer>();
+
+        if (!allowDeformation)
+            return;
+
+        MeshRenderer[] renderers =
+            RootObject.GetComponentsInChildren<MeshRenderer>(true);
+
+        foreach (MeshRenderer renderer in renderers)
+        {
+            if (renderer == null)
+                continue;
+
+            Transform target = renderer.transform;
+
+            // Exclude all four wheel pivots and their descendants.
+            if (IsInsideModWheel(target, Wheel_FL) ||
+                IsInsideModWheel(target, Wheel_FR) ||
+                IsInsideModWheel(target, Wheel_RL) ||
+                IsInsideModWheel(target, Wheel_RR))
+                continue;
+
+            // Do not deform collision-only meshes.
+            ExtractGeneratedMarker marker = renderer.GetComponent<ExtractGeneratedMarker>();
+            if (Colliders.Contains(renderer.gameObject) ||
+                (marker != null && marker.owner == this && marker.disabledRenderer))
+                continue;
+
+            MeshFilter filter = renderer.GetComponent<MeshFilter>();
+            if (filter == null || filter.sharedMesh == null || !filter.sharedMesh.isReadable)
+                continue;
+
+            deform.deformableMeshes.Add(renderer);
+        }
+
+        deform.enabled = true;
+    }
+
+    private static bool IsInsideModWheel(Transform target, GameObject wheel)
+    {
+        return wheel != null &&
+            (target == wheel.transform || target.IsChildOf(wheel.transform));
+    }
+    #endif
 
     private void ApplyVehicleSettings()
     {
